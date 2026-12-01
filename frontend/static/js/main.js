@@ -1957,6 +1957,11 @@ function syncAllLiquidSliders() {
 
 window.addEventListener('resize', syncAllLiquidSliders);
 document.addEventListener('DOMContentLoaded', () => setTimeout(syncAllLiquidSliders, 60));
+document.addEventListener('click', (e) => {
+  if (e.target.closest('.segment-btn, .results-tab-btn')) {
+    setTimeout(syncAllLiquidSliders, 0);
+  }
+});
 
 const diagramViewState = { scale: 1, panX: 0, panY: 0, dragging: false, startX: 0, startY: 0 };
 
