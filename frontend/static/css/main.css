@@ -1217,29 +1217,86 @@ textarea.form-control { min-height: 160px; resize: vertical; }
   border-radius: 50%;
 }
 
-/* The rotating semi-circle wheel disk (Snug 370px diameter with Leica Dial Spring Physics) */
+/* The rotating semi-circle wheel disk (Snug 370px diameter with Liquid Ferrofluid Emergence) */
+@keyframes liquidWheelEmerge {
+  0% {
+    opacity: 0;
+    transform: translateY(-50%) translateX(-55px) rotate(-55deg) scale(0.28, 0.52);
+    border-radius: 34% 66% 62% 38% / 70% 30% 70% 30%;
+  }
+  38% {
+    opacity: 1;
+    transform: translateY(-50%) translateX(14px) rotate(8deg) scale(1.11, 0.91);
+    border-radius: 62% 38% 42% 58% / 38% 62% 38% 62%;
+  }
+  64% {
+    transform: translateY(-50%) translateX(-5px) rotate(-3deg) scale(0.96, 1.05);
+    border-radius: 45% 55% 54% 46% / 56% 44% 55% 45%;
+  }
+  84% {
+    transform: translateY(-50%) translateX(2px) rotate(1deg) scale(1.02, 0.985);
+    border-radius: 52% 48% 49% 51% / 48% 52% 49% 51%;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0) rotate(0deg) scale(1, 1);
+    border-radius: 50%;
+  }
+}
+
+@keyframes liquidRingRipple {
+  0% {
+    transform: scale(0.45);
+    opacity: 0;
+  }
+  55% {
+    transform: scale(1.07);
+    opacity: 1;
+  }
+  80% {
+    transform: scale(0.98);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
 .wheel-disk {
   position: absolute;
   top: 50%;
   left: -185px;
-  transform: translateY(-50%) rotate(-90deg) scale(0.6);
+  transform: translateY(-50%) translateX(-55px) rotate(-55deg) scale(0.28, 0.52);
   width: 370px;
   height: 370px;
-  border-radius: 50%;
+  border-radius: 38% 62% 60% 40% / 66% 34% 66% 34%;
   background: radial-gradient(circle at center, #18181b 30%, #09090b 85%);
   border: 2px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 0 35px rgba(0, 0, 0, 0.65);
   pointer-events: none;
   opacity: 0;
-  transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
+  transition: transform 0.42s cubic-bezier(0.4, 0, 0.2, 1), border-radius 0.42s ease, opacity 0.28s ease;
   transform-origin: center center;
+  will-change: transform, border-radius, opacity;
 }
 
 .wheel-nav-container.open .wheel-disk,
 .wheel-nav-container:hover .wheel-disk {
   opacity: 1;
   pointer-events: auto;
-  transform: translateY(-50%) rotate(0deg) scale(1);
+  transform: translateY(-50%) translateX(0) rotate(0deg) scale(1, 1);
+  border-radius: 50%;
+  animation: liquidWheelEmerge 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.wheel-nav-container.open .wheel-disk::before,
+.wheel-nav-container:hover .wheel-disk::before {
+  animation: liquidRingRipple 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+}
+
+.wheel-nav-container.open .wheel-disk::after,
+.wheel-nav-container:hover .wheel-disk::after {
+  animation: liquidRingRipple 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
 }
 
 /* Orbital Active Glowing Pip indicator */
@@ -1319,7 +1376,7 @@ textarea.form-control { min-height: 160px; resize: vertical; }
   margin-top: 2px;
 }
 
-/* Navigation items placed along the semi-circle arc */
+/* Navigation items placed along the semi-circle arc (droplet pop-out stagger) */
 .wheel-item {
   position: absolute;
   width: 44px;
@@ -1334,9 +1391,28 @@ textarea.form-control { min-height: 160px; resize: vertical; }
   text-decoration: none;
   cursor: pointer;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.2s, border-color 0.2s, color 0.2s;
+  opacity: 0;
+  transform: scale(0.25);
+  transition: transform 0.44s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.28s ease, background 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.25s ease;
   pointer-events: auto;
 }
+
+.wheel-nav-container.open .wheel-item,
+.wheel-nav-container:hover .wheel-item {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.wheel-nav-container.open .wheel-pos-1,
+.wheel-nav-container:hover .wheel-pos-1 { transition-delay: 0.08s, 0.08s, 0s, 0s, 0s, 0s; }
+.wheel-nav-container.open .wheel-pos-2,
+.wheel-nav-container:hover .wheel-pos-2 { transition-delay: 0.12s, 0.12s, 0s, 0s, 0s, 0s; }
+.wheel-nav-container.open .wheel-pos-3,
+.wheel-nav-container:hover .wheel-pos-3 { transition-delay: 0.16s, 0.16s, 0s, 0s, 0s, 0s; }
+.wheel-nav-container.open .wheel-pos-4,
+.wheel-nav-container:hover .wheel-pos-4 { transition-delay: 0.20s, 0.20s, 0s, 0s, 0s, 0s; }
+.wheel-nav-container.open .wheel-pos-5,
+.wheel-nav-container:hover .wheel-pos-5 { transition-delay: 0.24s, 0.24s, 0s, 0s, 0s, 0s; }
 
 .wheel-item svg {
   width: 20px;
@@ -1346,11 +1422,13 @@ textarea.form-control { min-height: 160px; resize: vertical; }
   transition: transform 0.25s ease;
 }
 
-.wheel-item:hover {
+.wheel-nav-container.open .wheel-item:hover,
+.wheel-nav-container:hover .wheel-item:hover {
   background: #ffffff;
   color: #000000;
   border-color: #ffffff;
   transform: scale(1.18);
+  transition-delay: 0s;
   box-shadow: 0 0 18px rgba(255, 255, 255, 0.4);
 }
 
