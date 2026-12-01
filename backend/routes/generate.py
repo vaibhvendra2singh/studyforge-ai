@@ -167,22 +167,44 @@ def generate_study_pack():
         except (ValueError, TypeError):
             mcq_count, saq_count = 5, 3
         
-        file_obj = request.files.get("file") or request.files.get("pdf_file")
-        if file_obj and file_obj.filename != "":
-            fname_lower = file_obj.filename.lower()
-            if fname_lower.endswith(".pdf"):
-                try:
-                    pdf_bytes = file_obj.read()
-                    notes = extract_text_from_pdf(pdf_bytes)
-                except ValueError as e:
-                    return jsonify({"error": str(e)}), 422
-            elif fname_lower.endswith((".txt", ".md", ".text")):
-                try:
-                    notes = file_obj.read().decode("utf-8", errors="ignore")
-                except Exception as e:
-                    return jsonify({"error": f"Failed to read file: {str(e)}"}), 422
+        uploaded_files = (
+            request.files.getlist("pdf_files")
+            or request.files.getlist("pdf_file")
+            or request.files.getlist("file")
+        )
+        uploaded_files = [f for f in uploaded_files if f and f.filename]
+        if uploaded_files:
+            extracted_parts = []
+            for idx, file_obj in enumerate(uploaded_files, start=1):
+                fname_lower = file_obj.filename.lower()
+                if fname_lower.endswith(".pdf"):
+                    try:
+                        pdf_bytes = file_obj.read()
+                        doc_text = extract_text_from_pdf(pdf_bytes)
+                    except ValueError as e:
+                        return jsonify({"error": f"{file_obj.filename}: {str(e)}"}), 422
+                elif fname_lower.endswith((".txt", ".md", ".text")):
+                    try:
+                        doc_text = file_obj.read().decode("utf-8", errors="ignore")
+                    except Exception as e:
+                        return jsonify({"error": f"Failed to read {file_obj.filename}: {str(e)}"}), 422
+                else:
+                    return jsonify({"error": "Only PDF and TXT files are supported."}), 400
+                extracted_parts.append((file_obj.filename, doc_text.strip()))
+
+            if len(extracted_parts) == 1:
+                notes = extracted_parts[0][1]
             else:
-                return jsonify({"error": "Only PDF and TXT files are supported."}), 400
+                # Multi-PDF Cross-Synthesis: budget characters evenly across documents (~14k total)
+                per_doc_budget = max(2000, 14000 // len(extracted_parts))
+                combined_sections = []
+                for idx, (fname, doc_text) in enumerate(extracted_parts, start=1):
+                    snippet = doc_text[:per_doc_budget]
+                    combined_sections.append(f"=== SOURCE DOCUMENT {idx}: {fname} ===\n{snippet}")
+                notes = (
+                    "MULTI-DOCUMENT CROSS-SYNTHESIS: Synthesize, connect, and compare concepts across all provided source documents below.\n\n"
+                    + "\n\n".join(combined_sections)
+                )
         elif not notes:
             return jsonify({"error": "No file or notes provided."}), 400
     else:

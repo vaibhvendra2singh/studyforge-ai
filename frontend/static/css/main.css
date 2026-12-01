@@ -735,6 +735,7 @@ textarea.form-control { min-height: 160px; resize: vertical; }
 
 .segment-group {
   display: inline-flex;
+  position: relative;
   background: rgba(15, 15, 14, 0.06);
   border: 1px solid var(--line);
   padding: 4px;
@@ -742,7 +743,22 @@ textarea.form-control { min-height: 160px; resize: vertical; }
   gap: 4px;
 }
 
+.liquid-segment-slider {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  border-radius: 9999px;
+  background: var(--ink);
+  box-shadow: 0 3px 12px rgba(15, 15, 14, 0.2);
+  transition: transform 0.46s var(--ease-liquid), width 0.46s var(--ease-liquid);
+  pointer-events: none;
+  z-index: 0;
+}
+
 .segment-btn {
+  position: relative;
+  z-index: 1;
   padding: 0.45rem 1rem;
   border-radius: 9999px;
   border: none;
@@ -751,12 +767,16 @@ textarea.form-control { min-height: 160px; resize: vertical; }
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
-  transition: var(--t-fast);
+  transition: color 0.25s var(--ease), transform 0.28s var(--ease-liquid);
 }
 
 .segment-btn.active {
-  background: var(--ink);
+  background: transparent;
   color: var(--white);
+}
+
+.segment-group:not(.has-liquid-slider) .segment-btn.active {
+  background: var(--ink);
   box-shadow: 0 1px 4px rgba(15, 15, 14, 0.15);
 }
 
@@ -942,10 +962,23 @@ textarea.form-control { min-height: 160px; resize: vertical; }
 
 .results-tabs {
   display: flex;
+  position: relative;
   gap: 0.5rem;
   border-bottom: 1px solid var(--line);
   margin-bottom: 1.75rem;
   overflow-x: auto;
+}
+
+.liquid-tab-slider {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2.5px;
+  border-radius: 9999px;
+  background: var(--ink);
+  transition: transform 0.46s var(--ease-liquid), width 0.46s var(--ease-liquid);
+  pointer-events: none;
+  z-index: 2;
 }
 
 .results-tab-btn {
@@ -960,11 +993,60 @@ textarea.form-control { min-height: 160px; resize: vertical; }
   cursor: pointer;
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
-  transition: var(--t-fast);
+  transition: color 0.25s var(--ease), transform 0.28s var(--ease-liquid);
   white-space: nowrap;
 }
 
-.results-tab-btn.active { color: var(--ink); border-bottom-color: var(--ink); }
+.results-tab-btn.active { color: var(--ink); }
+.results-tabs:not(.has-liquid-slider) .results-tab-btn.active { border-bottom-color: var(--ink); }
+
+/* 3D Liquid Flashcards */
+.flashcard-3d-stage {
+  perspective: 1200px;
+  cursor: pointer;
+  user-select: none;
+  min-height: 240px;
+}
+
+.flashcard-3d-inner {
+  position: relative;
+  width: 100%;
+  min-height: 240px;
+  transform-style: preserve-3d;
+  transition: transform 0.65s var(--ease-liquid);
+}
+
+.flashcard-3d-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.flashcard-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: var(--card-cream);
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  padding: 2.25rem 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  box-shadow: var(--shadow-paper);
+  transition: border-color 0.25s ease, box-shadow 0.3s ease;
+}
+
+.flashcard-3d-stage:hover .flashcard-face {
+  border-color: var(--ink);
+  box-shadow: var(--shadow-float);
+}
+
+.flashcard-face-back {
+  transform: rotateY(180deg);
+  background: var(--white);
+}
 
 .mcq-container { display: flex; flex-direction: column; gap: 1.5rem; }
 .mcq-card {

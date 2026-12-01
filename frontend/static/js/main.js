@@ -11,6 +11,7 @@ const appState = {
   promptVersion: 'v3',
   inputMethod: 'text',
   selectedFile: null,
+  selectedFiles: [],
   currentNotes: '',
   subject: '',
   mcqCount: 5,
@@ -228,6 +229,7 @@ function switchView(viewName, updateHash = true) {
   if (target) {
     target.style.display = 'block';
   }
+  syncAllLiquidSliders();
 
   // Update active navigation buttons (wheel nav & floating pill navbar & sidebar)
   document.querySelectorAll('.wheel-item').forEach(btn => {
@@ -335,6 +337,7 @@ function switchInputMethod(mode) {
   document.getElementById('btn-tab-file').classList.toggle('active', mode === 'file');
   document.getElementById('panel-input-text').style.display = mode === 'text' ? 'block' : 'none';
   document.getElementById('panel-input-file').style.display = mode === 'file' ? 'block' : 'none';
+  syncAllLiquidSliders();
 }
 
 function setDifficulty(diff) {
@@ -344,6 +347,7 @@ function setDifficulty(diff) {
   if (btn) btn.classList.add('active');
   const sumDiff = document.getElementById('sum-difficulty');
   if (sumDiff) sumDiff.textContent = diff;
+  syncAllLiquidSliders();
 }
 
 function setPromptVersion(ver) {
@@ -388,29 +392,40 @@ function initDragDropZone() {
     e.preventDefault();
     zone.classList.remove('drag-over');
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      handleSelectedFileObject(e.dataTransfer.files[0]);
+      handleSelectedFilesArray(Array.from(e.dataTransfer.files));
     }
   });
 }
 
 function handleFileSelected(event) {
-  const file = event.target.files[0];
-  if (file) {
-    handleSelectedFileObject(file);
+  const files = event.target.files ? Array.from(event.target.files) : [];
+  if (files.length > 0) {
+    handleSelectedFilesArray(files);
   }
 }
 
 function handleSelectedFileObject(file) {
-  appState.selectedFile = file;
-  const name = file.name;
-  const sizeKb = (file.size / 1024).toFixed(1);
-  document.getElementById('file-name-text').textContent = `${name} (${sizeKb} KB)`;
+  handleSelectedFilesArray([file]);
+}
+
+function handleSelectedFilesArray(files) {
+  appState.selectedFiles = files;
+  appState.selectedFile = files[0] || null;
+  if (files.length === 1) {
+    const sizeKb = (files[0].size / 1024).toFixed(1);
+    document.getElementById('file-name-text').textContent = `${files[0].name} (${sizeKb} KB)`;
+    showNotificationToast(`Document selected: ${files[0].name}`);
+  } else {
+    const names = files.map(f => f.name).join(', ');
+    document.getElementById('file-name-text').textContent = `${files.length} files (Cross-Synthesis): ${names}`;
+    showNotificationToast(`${files.length} documents ready for Cross-Synthesis`);
+  }
   document.getElementById('file-chosen-banner').style.display = 'flex';
-  showNotificationToast(`Document selected: ${name}`);
 }
 
 function clearSelectedFile() {
   appState.selectedFile = null;
+  appState.selectedFiles = [];
   document.getElementById('file-upload-input').value = '';
   document.getElementById('file-chosen-banner').style.display = 'none';
 }
@@ -458,7 +473,10 @@ async function executeStudyPackGeneration() {
 
     if (appState.inputMethod === 'file') {
       const formData = new FormData();
-      formData.append('pdf_file', appState.selectedFile);
+      const filesToSend = (appState.selectedFiles && appState.selectedFiles.length > 0)
+        ? appState.selectedFiles
+        : (appState.selectedFile ? [appState.selectedFile] : []);
+      filesToSend.forEach(f => formData.append('pdf_files', f));
       formData.append('difficulty', appState.difficulty);
       formData.append('prompt_version', appState.promptVersion);
       formData.append('subject', subjectVal);
@@ -989,6 +1007,7 @@ function switchResultTab(tabKey) {
   if (tabKey === 'flashcards') {
     renderFlashcardsFromCurrentPack();
   }
+  syncAllLiquidSliders();
 }
 
 function copyCurrentOutput() {
@@ -1816,8 +1835,11 @@ function updateFlashcardDisplay() {
   if (total === 0) return;
 
   const card = flashcardState.cards[flashcardState.currentIndex];
-  const sideLabel = document.getElementById('fc-side-label');
-  const cardText = document.getElementById('fc-card-text');
+  const inner = document.getElementById('flashcard-3d-inner');
+  const sideLabelFront = document.getElementById('fc-side-label-front');
+  const sideLabelBack = document.getElementById('fc-side-label-back');
+  const cardFrontText = document.getElementById('fc-card-front-text');
+  const cardBackText = document.getElementById('fc-card-back-text');
   const badge = document.getElementById('fc-progress-badge');
   const masteryText = document.getElementById('fc-mastery-text');
   const progressBar = document.getElementById('fc-progress-bar');
@@ -1826,12 +1848,13 @@ function updateFlashcardDisplay() {
   if (masteryText) masteryText.textContent = `${flashcardState.masteredIndices.size} / ${total} Mastered`;
   if (progressBar) progressBar.style.width = `${(flashcardState.masteredIndices.size / total) * 100}%`;
 
-  if (!flashcardState.isFlipped) {
-    if (sideLabel) sideLabel.textContent = `FRONT (${card.type.toUpperCase()})`;
-    if (cardText) cardText.textContent = card.term;
-  } else {
-    if (sideLabel) sideLabel.textContent = `BACK (ANSWER / EXPLANATION)`;
-    if (cardText) cardText.textContent = card.definition;
+  if (sideLabelFront) sideLabelFront.textContent = `FRONT (${card.type.toUpperCase()})`;
+  if (cardFrontText) cardFrontText.textContent = card.term;
+  if (sideLabelBack) sideLabelBack.textContent = `BACK (ANSWER / EXPLANATION)`;
+  if (cardBackText) cardBackText.textContent = card.definition;
+
+  if (inner) {
+    inner.classList.toggle('is-flipped', flashcardState.isFlipped);
   }
 }
 
@@ -1865,12 +1888,122 @@ function markCardReviewed(isMastered) {
   nextFlashcard();
 }
 
-// Spacebar listener to flip flashcards
+function exportFlashcardsAnkiCsv() {
+  const cards = flashcardState.cards || [];
+  if (cards.length === 0) {
+    showNotificationToast("No flashcards available to export.");
+    return;
+  }
+  const subject = (appState.lastResult?.subject || 'StudyForge').replace(/[^a-zA-Z0-9_-]/g, '_');
+  const escapeCsv = (val) => `"${String(val || '').replace(/"/g, '""')}"`;
+  const rows = cards.map(c => [escapeCsv(c.term), escapeCsv(c.definition), escapeCsv(subject)].join(','));
+  const csvContent = 'Front,Back,Tags\n' + rows.join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${subject}_Anki_Deck.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showNotificationToast(`Exported ${cards.length} cards for Anki (.csv)`);
+}
+
+// Spacebar + Arrow keys listener for flashcards
 document.addEventListener('keydown', (e) => {
-  if (e.code === 'Space' && appState.currentResultTab === 'flashcards' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+  if (appState.currentResultTab !== 'flashcards') return;
+  const tag = document.activeElement?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if (e.code === 'Space') {
     e.preventDefault();
     flipFlashcard();
+  } else if (e.code === 'ArrowRight') {
+    e.preventDefault();
+    nextFlashcard();
+  } else if (e.code === 'ArrowLeft') {
+    e.preventDefault();
+    prevFlashcard();
   }
+});
+
+// ── LIQUID SLIDING PILLS & INTERACTIVE DIAGRAM ZOOM/PAN ───────────────────
+function updateLiquidSlider(container, activeSelector, sliderClass) {
+  if (!container) return;
+  const activeEl = container.querySelector(activeSelector);
+  if (!activeEl || activeEl.offsetWidth === 0) return;
+
+  container.classList.add('has-liquid-slider');
+  let slider = container.querySelector(`.${sliderClass}`);
+  if (!slider) {
+    slider = document.createElement('div');
+    slider.className = sliderClass;
+    container.prepend(slider);
+  }
+  slider.style.width = `${activeEl.offsetWidth}px`;
+  slider.style.transform = `translateX(${activeEl.offsetLeft}px)`;
+}
+
+function syncAllLiquidSliders() {
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.segment-group').forEach(group => {
+      updateLiquidSlider(group, '.segment-btn.active', 'liquid-segment-slider');
+    });
+    document.querySelectorAll('.results-tabs').forEach(tabs => {
+      updateLiquidSlider(tabs, '.results-tab-btn.active', 'liquid-tab-slider');
+    });
+  });
+}
+
+window.addEventListener('resize', syncAllLiquidSliders);
+document.addEventListener('DOMContentLoaded', () => setTimeout(syncAllLiquidSliders, 60));
+
+const diagramViewState = { scale: 1, panX: 0, panY: 0, dragging: false, startX: 0, startY: 0 };
+
+function applyDiagramTransform() {
+  const target = document.getElementById('res-diagram-svg-target');
+  const label = document.getElementById('diagram-zoom-label');
+  if (target) {
+    target.style.transform = `translate(${diagramViewState.panX}px, ${diagramViewState.panY}px) scale(${diagramViewState.scale})`;
+  }
+  if (label) {
+    label.textContent = `${Math.round(diagramViewState.scale * 100)}%`;
+  }
+}
+
+function zoomDiagram(delta) {
+  diagramViewState.scale = Math.min(2.5, Math.max(0.6, +(diagramViewState.scale + delta).toFixed(2)));
+  applyDiagramTransform();
+}
+
+function resetDiagramZoom() {
+  diagramViewState.scale = 1;
+  diagramViewState.panX = 0;
+  diagramViewState.panY = 0;
+  applyDiagramTransform();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const container = document.getElementById('res-diagram-svg-container');
+  if (!container) return;
+  container.addEventListener('mousedown', (e) => {
+    if (e.target.closest('button')) return;
+    diagramViewState.dragging = true;
+    diagramViewState.startX = e.clientX - diagramViewState.panX;
+    diagramViewState.startY = e.clientY - diagramViewState.panY;
+    container.style.cursor = 'grabbing';
+  });
+  window.addEventListener('mousemove', (e) => {
+    if (!diagramViewState.dragging) return;
+    diagramViewState.panX = e.clientX - diagramViewState.startX;
+    diagramViewState.panY = e.clientY - diagramViewState.startY;
+    applyDiagramTransform();
+  });
+  window.addEventListener('mouseup', () => {
+    if (!diagramViewState.dragging) return;
+    diagramViewState.dragging = false;
+    container.style.cursor = 'grab';
+  });
 });
 
 
