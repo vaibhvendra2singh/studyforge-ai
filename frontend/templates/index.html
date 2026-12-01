@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>StudyForge AI — Lecture Notes to Study Pack Generator</title>
   <meta name="description" content="Transform lecture notes into structured, exam-ready study packs using Groq's high-speed inference engine." />
-  <link rel="stylesheet" href="/static/css/main.css?v=3.7" />
+  <link rel="stylesheet" href="/static/css/main.css?v=3.8" />
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script>
     if ('scrollRestoration' in history) {
@@ -19,8 +19,33 @@
 
 <!-- ── FLOATING PILL NAVBAR (MATCHING HYNTS REFERENCE) ────────────────── -->
 <!-- ── SEMI-CIRCLE ROTATING WHEEL NAVIGATION (RETRACTABLE) ── -->
+<svg width="0" height="0" style="position:absolute; pointer-events:none;" aria-hidden="true">
+  <defs>
+    <filter id="wheel-liquid-goo" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="12" result="blur" />
+      <feColorMatrix in="blur" mode="matrix" values="
+        1 0 0 0 0
+        0 1 0 0 0
+        0 0 1 0 0
+        0 0 0 24 -10" result="goo" />
+      <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+    </filter>
+  </defs>
+</svg>
+
 <div class="wheel-nav-container" id="wheel-nav" aria-label="Rotating Wheel Navigation">
   
+  <!-- Liquid Metaball Backdrop Layer (Gooey SVG Filter) -->
+  <div class="wheel-liquid-stage" aria-hidden="true">
+    <div class="liquid-anchor"></div>
+    <div class="liquid-core"></div>
+    <div class="liquid-drop liquid-drop-1"></div>
+    <div class="liquid-drop liquid-drop-2"></div>
+    <div class="liquid-drop liquid-drop-3"></div>
+    <div class="liquid-drop liquid-drop-4"></div>
+    <div class="liquid-drop liquid-drop-5"></div>
+  </div>
+
   <!-- Central Hub Toggle (Click to spin open / retract) -->
   <button class="wheel-hub-toggle" id="wheel-toggle-btn" onclick="toggleWheelNav()" aria-label="Toggle Wheel Navigation">
     <svg class="wheel-hub-icon" viewBox="0 0 24 24"><path d="M12 2L13.8 9.2L21 11L13.8 12.8L12 20L10.2 12.8L3 11L10.2 9.2L12 2Z"/></svg>

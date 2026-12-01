@@ -1217,86 +1217,119 @@ textarea.form-control { min-height: 160px; resize: vertical; }
   border-radius: 50%;
 }
 
-/* The rotating semi-circle wheel disk (Snug 370px diameter with Liquid Ferrofluid Emergence) */
-@keyframes liquidWheelEmerge {
-  0% {
-    opacity: 0;
-    transform: translateY(-50%) translateX(-55px) rotate(-55deg) scale(0.28, 0.52);
-    border-radius: 34% 66% 62% 38% / 70% 30% 70% 30%;
-  }
-  38% {
-    opacity: 1;
-    transform: translateY(-50%) translateX(14px) rotate(8deg) scale(1.11, 0.91);
-    border-radius: 62% 38% 42% 58% / 38% 62% 38% 62%;
-  }
-  64% {
-    transform: translateY(-50%) translateX(-5px) rotate(-3deg) scale(0.96, 1.05);
-    border-radius: 45% 55% 54% 46% / 56% 44% 55% 45%;
-  }
-  84% {
-    transform: translateY(-50%) translateX(2px) rotate(1deg) scale(1.02, 0.985);
-    border-radius: 52% 48% 49% 51% / 48% 52% 49% 51%;
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(-50%) translateX(0) rotate(0deg) scale(1, 1);
-    border-radius: 50%;
-  }
+/* Liquid Metaball Backdrop Stage (SVG Gooey Filter — never blurs icons/text) */
+.wheel-liquid-stage {
+  position: absolute;
+  top: 50%;
+  left: -185px;
+  width: 370px;
+  height: 370px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  filter: url(#wheel-liquid-goo);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  z-index: 1;
 }
 
-@keyframes liquidRingRipple {
-  0% {
-    transform: scale(0.45);
-    opacity: 0;
-  }
-  55% {
-    transform: scale(1.07);
-    opacity: 1;
-  }
-  80% {
-    transform: scale(0.98);
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
+.wheel-nav-container.open .wheel-liquid-stage,
+.wheel-nav-container:hover .wheel-liquid-stage {
+  opacity: 1;
 }
 
+.liquid-anchor {
+  position: absolute;
+  top: 50%;
+  left: 162px;
+  width: 72px;
+  height: 112px;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: #09090b;
+}
+
+.liquid-core {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #09090b;
+  transform: translateX(-115px) scale(0.32);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.wheel-nav-container.open .liquid-core,
+.wheel-nav-container:hover .liquid-core {
+  transform: translateX(0) scale(1);
+}
+
+.liquid-drop {
+  position: absolute;
+  top: 160px;
+  left: 160px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #09090b;
+  transform: translate(0, 0) scale(0.5);
+  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.wheel-nav-container.open .liquid-drop-1,
+.wheel-nav-container:hover .liquid-drop-1 {
+  transform: translate(84px, -124px) scale(1.05);
+  transition-delay: 0.04s;
+}
+
+.wheel-nav-container.open .liquid-drop-2,
+.wheel-nav-container:hover .liquid-drop-2 {
+  transform: translate(132px, -70px) scale(1.05);
+  transition-delay: 0.07s;
+}
+
+.wheel-nav-container.open .liquid-drop-3,
+.wheel-nav-container:hover .liquid-drop-3 {
+  transform: translate(150px, 0px) scale(1.05);
+  transition-delay: 0.1s;
+}
+
+.wheel-nav-container.open .liquid-drop-4,
+.wheel-nav-container:hover .liquid-drop-4 {
+  transform: translate(132px, 70px) scale(1.05);
+  transition-delay: 0.13s;
+}
+
+.wheel-nav-container.open .liquid-drop-5,
+.wheel-nav-container:hover .liquid-drop-5 {
+  transform: translate(84px, 124px) scale(1.05);
+  transition-delay: 0.16s;
+}
+
+/* The rotating semi-circle wheel disk (Crisp overlay over liquid stage) */
 .wheel-disk {
   position: absolute;
   top: 50%;
   left: -185px;
-  transform: translateY(-50%) translateX(-55px) rotate(-55deg) scale(0.28, 0.52);
+  transform: translateY(-50%) scale(0.75);
   width: 370px;
   height: 370px;
-  border-radius: 38% 62% 60% 40% / 66% 34% 66% 34%;
-  background: radial-gradient(circle at center, #18181b 30%, #09090b 85%);
-  border: 2px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 0 35px rgba(0, 0, 0, 0.65);
+  border-radius: 50%;
+  background: transparent;
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 0 35px rgba(0, 0, 0, 0.45);
   pointer-events: none;
   opacity: 0;
-  transition: transform 0.42s cubic-bezier(0.4, 0, 0.2, 1), border-radius 0.42s ease, opacity 0.28s ease;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
   transform-origin: center center;
-  will-change: transform, border-radius, opacity;
+  z-index: 2;
 }
 
 .wheel-nav-container.open .wheel-disk,
 .wheel-nav-container:hover .wheel-disk {
   opacity: 1;
   pointer-events: auto;
-  transform: translateY(-50%) translateX(0) rotate(0deg) scale(1, 1);
-  border-radius: 50%;
-  animation: liquidWheelEmerge 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.wheel-nav-container.open .wheel-disk::before,
-.wheel-nav-container:hover .wheel-disk::before {
-  animation: liquidRingRipple 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
-}
-
-.wheel-nav-container.open .wheel-disk::after,
-.wheel-nav-container:hover .wheel-disk::after {
-  animation: liquidRingRipple 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+  transform: translateY(-50%) scale(1);
 }
 
 /* Orbital Active Glowing Pip indicator */
